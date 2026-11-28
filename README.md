@@ -33,7 +33,6 @@ Create a project (e.g. "Christmas"), then add **one Application per calendar**:
 | Branch | `main` (or the working branch) | same |
 | Build Type | Dockerfile | Dockerfile |
 | Docker File | `Dockerfile.colby` | `Dockerfile.caleb` |
-
 | Docker Context Path | `.` | `.` |
 | Domain -> Host | Colby's domain | Caleb's domain |
 | Domain -> Path / Container Port | `/` / `80` | `/` / `80` |
