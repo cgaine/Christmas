@@ -1,29 +1,48 @@
 # Advent of Love
 
-Static advent-calendar pages served by nginx in Docker, set up for Dokploy.
+Two advent calendars, each deployed as its own Dokploy app on its own domain.
 
 ```
-site/
-  index.html          landing page with links to each calendar
-  colby/index.html    Colby's calendar  ->  https://<your-domain>/colby/
-Dockerfile            nginx:alpine image serving site/
-nginx.conf            no-cache HTML, gzip, /healthz
+site/colby/index.html   Colby's calendar   (built by Dockerfile.colby)
+site/caleb/index.html   Caleb's calendar   (built by Dockerfile.caleb)
+nginx.conf              shared: no-cache HTML, gzip, /healthz
 ```
 
-To add a page, create `site/<name>/index.html` and add a link in `site/index.html`.
+Each image serves its calendar at `/` on port 80.
 
 ## Deploy on Dokploy (Hostinger VPS)
 
-1. In Dokploy: **Projects → Create Project**, then **Create Service → Application**.
-2. **Provider:** GitHub, repo `cgaine/christmas`, branch of your choice (e.g. `main`).
-3. **Build Type:** `Dockerfile` (path `Dockerfile`, context `.`).
-4. **Domains:** add your domain, **Container Port `80`**, enable HTTPS (Let's Encrypt).
-   Point the domain's DNS A record at the VPS IP in Hostinger's DNS panel first.
-5. Click **Deploy**. Turn on **Auto Deploy** to redeploy on every push.
+### 1. DNS (Hostinger hPanel -> Domains -> DNS / Nameservers)
+For each domain, add an **A record** pointing at the VPS IP
+(hPanel -> VPS -> Overview shows the IP):
+
+| Type | Name | Points to | TTL |
+|------|------|-----------|-----|
+| A    | `@` (or a subdomain like `colby`) | `<VPS IP>` | 3600 |
+
+Remove any existing A/AAAA records for that same name that point elsewhere
+(e.g. Hostinger's default parking page).
+
+### 2. Dokploy: one Application per calendar
+Create a project (e.g. "Christmas"), then add **two Applications**:
+
+| Setting | Colby app | Caleb app |
+|---|---|---|
+| Provider | GitHub, `cgaine/christmas` | GitHub, `cgaine/christmas` |
+| Branch | `main` (or the working branch) | same |
+| Build Type | Dockerfile | Dockerfile |
+| Docker File | `Dockerfile.colby` | `Dockerfile.caleb` |
+| Docker Context Path | `.` | `.` |
+| Domain -> Host | Colby's domain | Caleb's domain |
+| Domain -> Path / Container Port | `/` / `80` | `/` / `80` |
+| Domain -> HTTPS | on, Let's Encrypt | on, Let's Encrypt |
+
+Click **Deploy** on each. Optionally enable **Auto Deploy** so pushes redeploy.
+
+### 3. Check
+Visit each domain. Before Dec 1 the page shows "Opens December 1 — N days to go".
+Preview every door with `https://<domain>/#dad-preview` (nothing is saved).
 
 ## Notes
-
-- Progress is saved in each visitor's browser (localStorage), so the calendar
-  should be opened on the same phone/browser each day.
-- Dad preview: open `/colby/#dad-preview` or tap the title 5 times. Nothing is saved in preview.
-- Test locally: `docker build -t advent . && docker run -p 8080:80 advent`, then open http://localhost:8080/colby/
+- Progress is stored in the browser (localStorage), so each kid should use the same phone/browser all month.
+- Local test: `docker build -f Dockerfile.colby -t colby . && docker run -p 8080:80 colby`
