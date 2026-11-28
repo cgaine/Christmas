@@ -1,10 +1,11 @@
 # Advent of Love
 
-Two advent calendars, each deployed as its own Dokploy app on its own domain.
+Three advent calendars, each deployed as its own Dokploy app on its own domain.
 
 ```
 site/colby/index.html   Colby's calendar   (built by Dockerfile.colby)
 site/caleb/index.html   Caleb's calendar   (built by Dockerfile.caleb)
+site/benjie/index.html  Benjie's calendar  (built by Dockerfile.benjie, $200 total)
 nginx.conf              shared: no-cache HTML, gzip, /healthz
 ```
 
@@ -24,7 +25,7 @@ Remove any existing A/AAAA records for that same name that point elsewhere
 (e.g. Hostinger's default parking page).
 
 ### 2. Dokploy: one Application per calendar
-Create a project (e.g. "Christmas"), then add **two Applications**:
+Create a project (e.g. "Christmas"), then add **one Application per calendar**:
 
 | Setting | Colby app | Caleb app |
 |---|---|---|
@@ -32,6 +33,9 @@ Create a project (e.g. "Christmas"), then add **two Applications**:
 | Branch | `main` (or the working branch) | same |
 | Build Type | Dockerfile | Dockerfile |
 | Docker File | `Dockerfile.colby` | `Dockerfile.caleb` |
+
+Benjie's app is identical except Docker File `Dockerfile.benjie` (all lowercase) and Benjie's domain.
+
 | Docker Context Path | `.` | `.` |
 | Domain -> Host | Colby's domain | Caleb's domain |
 | Domain -> Path / Container Port | `/` / `80` | `/` / `80` |

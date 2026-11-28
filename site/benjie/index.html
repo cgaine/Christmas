@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advent of Love — Benjie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful family gift, a wink from Dad
+   IDEA: a wall of numbered cardboard advent doors, each hiding a cash note
+   PICTURE: the 24-door grid itself, gold doors for big days once opened
+   COLOUR and TYPE: pine green field, candy red doors, gold accent; Bagel Fat One + Nunito
+   LAYOUT: modest title + running total, grid right below, modal for each opened door */
+:root{color-scheme:light dark;
+--bg:light-dark(#0f3b2e,#0a241c);--ink:#f7f3ea;--muted:light-dark(#b9d3c6,#9dbcae);
+--door:light-dark(#d7262b,#b81f24);--door2:light-dark(#a8181d,#8c1418);--gold:#f2c14e;--paper:#fffaf0;--paperInk:#1d2a24}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 12% 8%,rgba(255,255,255,.07) 0 2px,transparent 3px),radial-gradient(circle at 70% 30%,rgba(255,255,255,.06) 0 2px,transparent 3px);background-size:90px 90px,130px 130px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;margin-bottom:22px}
+h1{font:400 clamp(34px,6vw,52px)/1.05 "Bagel Fat One",system-ui;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;font-weight:700}
+.tally{min-width:220px;flex:1 1 220px;max-width:340px}
+.tally b{font:400 32px/1 "Bagel Fat One";color:var(--gold)}
+.tally span{color:var(--muted);font-weight:700;font-size:14px}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .6s}
+.note{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;margin:0 0 18px;font-weight:700;font-size:15px}
+.note[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,14px)}
+.door{position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;background:var(--paper);cursor:pointer;perspective:700px;font:inherit;color:inherit}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.leaf{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,var(--door),var(--door2));box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 6px 0 rgba(0,0,0,.25);
+display:grid;place-items:center;transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.leaf::after{content:"";position:absolute;right:12%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.num{font:400 clamp(26px,5vw,40px)/1 "Bagel Fat One"}
+.door.locked .leaf{filter:saturate(.75) brightness(.92)}
+.inside{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:2px;color:var(--paperInk);font-weight:800}
+.inside .amt{font:400 clamp(22px,4.2vw,34px)/1 "Bagel Fat One"}
+.inside small{font-size:13px;color:#5b6b63}
+.door.open .leaf{transform:rotateY(-105deg)}
+.door.big{background:var(--gold)}
+.door.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:5}
+.modal[hidden]{display:none}
+.card{background:var(--paper);color:var(--paperInk);border-radius:18px;max-width:420px;width:100%;padding:28px 24px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.card .day{font-weight:800;color:var(--door);margin:0}
+.card .big{font:400 clamp(64px,18vw,96px)/1 "Bagel Fat One";margin:8px 0;color:var(--paperInk)}
+.card .big.gold{color:#c48a00}
+.card p{margin:0 0 16px;font-size:17px}
+.q{margin:-4px 0 18px;padding:12px 4px 0;border-top:2px dashed #e3d9c4;font-style:italic;color:#3c4a43}
+.q cite{display:block;font-style:normal;font-weight:800;font-size:14px;color:var(--door);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;font:800 16px Nunito,system-ui;cursor:pointer;background:var(--door);color:#fff}
+.btn.alt{background:#0f3b2e}
+.btn.ghost{background:transparent;color:var(--paperInk);box-shadow:inset 0 0 0 2px #cfd8d3}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--paper);color:var(--paperInk);font-weight:800;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:opacity .25s;pointer-events:none;z-index:6}
+.toast.on{opacity:1}
+footer{margin-top:22px;color:var(--muted);font-size:14px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}header{align-items:start}}
+@media(prefers-reduced-motion:reduce){.leaf,.bar i{transition:none}.door.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Advent of Love</h1>
+      <p class="sub">For Benjie. One door a day, Dec 1–24. Some days are duds. Some aren't.</p>
+    </div>
+    <div class="tally" aria-live="polite">
+      <b id="tot">$0</b> <span id="totl">collected so far</span>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </header>
+  <p class="note" id="banner" hidden></p>
+  <div class="grid" id="grid"></div>
+  <footer>Screenshot each door and send it to Dad to collect. Doors unlock at midnight your time.</footer>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mday">
+  <div class="card" id="card"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ENC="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";
+const YEAR=2026, KEY="ho-ho-ho", SKEY="advent-love-benjie-"+YEAR;
+const ORDER=[19, 13, 15, 6, 9, 14, 21, 12, 8, 10, 23, 22, 7, 5, 17, 18, 24, 16, 11, 1, 4, 3, 20, 2];
+const bin=atob(ENC), bytes=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^KEY.charCodeAt(i%KEY.length);
+const DAYS=JSON.parse(new TextDecoder().decode(bytes));
+const byDay=Object.fromEntries(DAYS.map(d=>[d.d,d]));
+let preview=/dad-preview/.test(location.hash);
+
+let state={};
+const load=()=>{try{state=JSON.parse(localStorage.getItem(SKEY)||"{}")||{}}catch(e){state={}}};
+const save=()=>{if(preview)return;try{localStorage.setItem(SKEY,JSON.stringify(state))}catch(e){}};
+load(); if(preview)state={};
+
+const today=()=>{const n=new Date();if(n.getFullYear()>YEAR)return 99;if(n.getFullYear()<YEAR||n.getMonth()<11)return 0;return n.getDate()};
+const unlocked=d=>preview||d<=today();
+
+const value=d=>{const x=byDay[d],s=state[d];if(!s||!s.open)return null;
+  if(!x.m)return x.a; if(!s.choice)return null; return s.choice==="sure"?x.m.s:(x.m.w?x.m.s*2:0)};
+
+const grid=document.getElementById("grid"), modal=document.getElementById("modal"), card=document.getElementById("card");
+const toastEl=document.getElementById("toast"); let tt;
+const toast=t=>{toastEl.textContent=t;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),1800)};
+
+function render(){
+  grid.innerHTML=ORDER.map(d=>{
+    const v=value(d), open=v!==null, pending=state[d]&&state[d].open&&v===null;
+    const big=open&&v>=15, lock=!unlocked(d);
+    return `<button class="door${open?" open":""}${big?" big":""}${lock?" locked":""}" data-d="${d}" aria-label="Day ${d}${open?", $"+v:lock?", locked":""}">
+      <div class="inside">${open?`<span class="amt">$${v}</span><small>Dec ${d}</small>`:pending?`<span class="amt">?</span><small>decide!</small>`:""}</div>
+      <div class="leaf"><span class="num">${d}</span></div></button>`}).join("");
+  const tot=DAYS.reduce((s,x)=>s+(value(x.d)||0),0);
+  document.getElementById("tot").textContent="$"+tot;
+  document.getElementById("bar").style.width=Math.min(100,tot/2)+"%";
+  const b=document.getElementById("banner"), t=today();
+  if(preview){b.hidden=false;b.textContent="Preview mode: every door is unlocked and nothing is saved. Tap the title 5 times again to exit."}
+  else if(t===0){const n=new Date(),dec1=new Date(YEAR,11,1),days=Math.ceil((dec1-n)/864e5);b.hidden=false;b.textContent=`Opens December 1 — ${days} day${days===1?"":"s"} to go. No peeking.`}
+  else b.hidden=true;
+}
+
+function show(d){
+  const x=byDay[d], s=state[d]||{};
+  if(x.m&&!s.choice){
+    card.innerHTML=`<p class="day" id="mday">December ${d}</p><div class="big">?</div>
+      <p><b>Mystery door!</b> Take a sure <b>$${x.m.s}</b>, or flip a coin: double it to <b>$${x.m.s*2}</b> or walk away with nothing.</p>
+      <div class="btns"><button class="btn alt" data-c="sure">Take $${x.m.s}</button><button class="btn" data-c="flip">Flip for $${x.m.s*2}</button></div>`;
+  }else{
+    const v=value(d);
+    let msg=x.n||"";
+    if(x.m)msg=s.choice==="sure"?"Played it safe. Sensible. Boring, but sensible.":(x.m.w?"Heads! Fortune favours the bold.":"Tails. Ouch. Better luck on the next mystery door.");
+    card.innerHTML=`<p class="day" id="mday">December ${d}</p><div class="big${v>=15?" gold":""}">$${v}</div><p>${msg}</p><blockquote class="q">“${x.q[0]}”<cite>— ${x.q[1]}</cite></blockquote>
+      <div class="btns"><button class="btn ghost" data-close>Close</button></div>`;
+  }
+  modal.hidden=false; const f=card.querySelector("button"); f&&f.focus();
+}
+
+grid.addEventListener("click",e=>{
+  const el=e.target.closest(".door"); if(!el)return; const d=+el.dataset.d;
+  if(!unlocked(d)){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");toast(`Nice try. Door ${d} opens Dec ${d}.`);return}
+  const fresh=!(state[d]&&state[d].open);
+  state[d]=Object.assign(state[d]||{},{open:true}); save();
+  if(fresh&&!byDay[d].m){render();const nd=grid.querySelector(`[data-d="${d}"]`);setTimeout(()=>show(d),matchMedia("(prefers-reduced-motion:reduce)").matches?0:550);nd&&nd.focus()}
+  else show(d);
+});
+card.addEventListener("click",e=>{
+  const c=e.target.closest("[data-c]"), d=+card.querySelector("#mday").textContent.replace(/\D/g,"");
+  if(c){state[d].choice=c.dataset.c;save();render();show(d);return}
+  if(e.target.closest("[data-close]"))close();
+});
+const close=()=>{modal.hidden=true;render()};
+modal.addEventListener("click",e=>{if(e.target===modal&&!card.querySelector("[data-c]"))close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden&&!card.querySelector("[data-c]"))close()});
+let taps=0,tapT;
+document.querySelector("h1").addEventListener("click",()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,2500);
+  if(taps>=5){taps=0;preview=!preview;if(preview)state={};else load();render();toast(preview?"Dad preview on":"Dad preview off")}});
+render();
+setInterval(render,60000);
+}
+</script>
+</body>
+</html>
