@@ -34,12 +34,12 @@ Create a project (e.g. "Christmas"), then add **one Application per calendar**:
 | Build Type | Dockerfile | Dockerfile |
 | Docker File | `Dockerfile.colby` | `Dockerfile.caleb` |
 
-Benjie's app is identical except Docker File `Dockerfile.benjie` (all lowercase) and Benjie's domain.
-
 | Docker Context Path | `.` | `.` |
 | Domain -> Host | Colby's domain | Caleb's domain |
 | Domain -> Path / Container Port | `/` / `80` | `/` / `80` |
 | Domain -> HTTPS | on, Let's Encrypt | on, Let's Encrypt |
+
+Benjie's app is identical except Docker File `Dockerfile.benjie` (all lowercase) and Benjie's domain.
 
 Click **Deploy** on each. Optionally enable **Auto Deploy** so pushes redeploy.
 
