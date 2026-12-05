@@ -1,11 +1,12 @@
 # Advent of Love
 
-Three advent calendars, each deployed as its own Dokploy app on its own domain.
+Four advent calendars, each deployed as its own Dokploy app on its own domain.
 
 ```
 site/colby/index.html   Colby's calendar   (built by Dockerfile.colby)
 site/caleb/index.html   Caleb's calendar   (built by Dockerfile.caleb)
 site/benjie/index.html  Benjie's calendar  (built by Dockerfile.benjie, $200 total)
+site/mila/index.html    Mila's calendar    (built by Dockerfile.mila, $100 + Fitbit)
 nginx.conf              shared: no-cache HTML, gzip, /healthz
 ```
 
@@ -38,7 +39,7 @@ Create a project (e.g. "Christmas"), then add **one Application per calendar**:
 | Domain -> Path / Container Port | `/` / `80` | `/` / `80` |
 | Domain -> HTTPS | on, Let's Encrypt | on, Let's Encrypt |
 
-Benjie's app is identical except Docker File `Dockerfile.benjie` (all lowercase) and Benjie's domain.
+Benjie's and Mila's apps are identical except Docker File `Dockerfile.benjie` / `Dockerfile.mila` (all lowercase) and their own domain.
 
 Click **Deploy** on each. Optionally enable **Auto Deploy** so pushes redeploy.
 
